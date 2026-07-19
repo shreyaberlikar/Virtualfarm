@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Virtual Farm | Digital Twin Agriculture Platform</title>
+<style>
+  :root {
+    --primary: #2E7D32;
+    --primary-light: #4CAF50;
+    --primary-dark: #1B5E20;
+    --light-green: #A5D6A7;
+    --sky-blue: #81D4FA;
+    --sky-dark: #4FC3F7;
+    --brown: #8D6E63;
+    --brown-light: #D7CCC8;
+    --white: #FFFFFF;
+    --bg-gradient: linear-gradient(135deg, #f5fbf7 0%, #e8f5e9 50%, #c8e6c9 100%);
+    --glass-bg: rgba(255, 255, 255, 0.75);
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --shadow-soft: 0 10px 30px rgba(46, 125, 50, 0.1);
+    --shadow-medium: 0 20px 50px rgba(46, 125, 50, 0.15);
+    --shadow-strong: 0 30px 70px rgba(46, 125, 50, 0.2);
+    --text-dark: #1a1a1a;
+    --text-muted: #556b58;
+    --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg-gradient);
+    color: var(--text-dark);
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    margin-bottom: 0.5em;
+  }
+
+  h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+  h2 { font-size: clamp(2rem, 4vw, 3.5rem); }
+  h3 { font-size: clamp(1.5rem, 3vw, 2.5rem); }
+
+  p { 
+    margin-bottom: 1rem; 
+    color: var(--text-muted);
+  }
+
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    box-shadow: var(--shadow-soft);
+    transition: var(--transition);
+  }
+
+  .glass:hover {
+    box-shadow: var(--shadow-medium);
+    transform: translateY(-5px);
+  }
+
+  .btn {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: var(--white);
+    border: none;
+    padding: 16px 32px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(46, 125, 50, 0.3);
+    transition: var(--transition);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 15px 30px rgba(46, 125, 50, 0.4);
+  }
+
+  section {
+    padding: 100px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .section-title {
+    text-align: center;
+    margin-bottom: 60px;
+    color: var(--primary-dark);
+    position: relative;
+  }
+
+  .section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--sky-blue));
+    border-radius: 2px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 30px;
+  }
+
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 0.8s ease;
+  }
+
+  .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Auth Section */
+  #auth {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .auth-container {
+    max-width: 500px;
+    width: 100%;
+  }
+
+  .auth-card {
+    padding: 50px;
+    text-align: center;
+  }
+
+  .auth-tabs {
+    display: flex;
+    margin-bottom: 30px;
+    border-bottom: 2px solid rgba(0,0,0,0.1);
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: 15px;
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .auth-tab.active {
+    color: var(--primary);
+    border-bottom: 3px solid var(--primary);
+  }
+
+  .input-group {
+    margin-bottom: 25px;
+    position: relative;
+  }
+
+  .input-group input,
+  .input-group select {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    font-size: 1rem;
+    background: rgba(255,255,255,0.8);
+    transition: var(--transition);
+    outline: none;
+  }
+
+  .input-group input:focus,
+  .input-group select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+  }
+
+  .input-group label {
+    position: absolute;
+    left: 20px;
+    top: 15px;
+    color: var(--text-muted);
+    pointer-events: none;
+    transition: var(--transition);
+    font-size: 0.9rem;
+  }
+
+  .input-group input:focus ~ label,
+  .input-group input:not(:placeholder-shown) ~ label,
+  .input-group select:valid ~ label {
+    top: -10px;
+    left: 10px;
+    font-size: 0.8rem;
+    background: var(--white);
+    padding: 0 5px;
+    color: var(--primary);
+  }
+
+  /* Loading Overlay */
+  .loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.95);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    flex-direction: column;
+  }
+
+  .loading-overlay.active {
+    display: flex;
+  }
+
+  .loader {
+    width: 80px;
+    height: 80px;
+    border: 6px solid rgba(46, 125, 50, 0.2);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  .loading-text {
+    margin-top: 30px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  /* Farm Dashboard */
+  .farm-dashboard {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+  }
+
+  .farm-view {
+    height: 500px;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #81D4FA 0%, #81D4FA 40%, #A5D6A7 40%, #4CAF50 100%);
+  }
+
+  .farm-element {
+    position: absolute;
+    transition: all 0.5s ease;
+  }
+
+  .sun {
+    top: 30px;
+    right: 30px;
+    width: 70px;
+    height: 70px;
+    background: radial-gradient(circle, #FFEB3B 0%, #FFC107 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px rgba(255, 193, 7, 0.6);
+    animation: pulse 3s infinite ease-in-out;
+  }
+
+  .cloud {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50px;
+    animation: floatCloud 20s infinite linear;
+  }
+
+  .c1 { width: 120px; height: 40px; top: 80px; left: -120px; }
+  .c2 { width: 180px; height: 60px; top: 120px; left: -180px; animation-duration: 25s; animation-delay: 5s; }
+  .c3 { width: 100px; height: 30px; top: 60px; left: -100px; animation-duration: 18s; animation-delay: 2s; }
+
+  .house {
+    bottom: 150px;
+    left: 50px;
+    font-size: 60px;
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+  }
+
+  .tree {
+    bottom: 100px;
+    font-size: 50px;
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+  }
+
+  .t1 { left: 20%; }
+  .t2 { left: 75%; }
+  .t3 { left: 85%; }
+
+  .pond {
+    bottom: 80px;
+    left: 60%;
+    width: 120px;
+    height: 70px;
+    background: radial-gradient(circle at 30% 30%, #4FC3F7, #0288D1);
+    border-radius: 50%;
+    opacity: 0.8;
+  }
+
+  .tractor {
+    bottom: 60px;
+    right: 10%;
+    font-size: 40px;
+    animation: moveTractor 8s infinite ease-in-out;
+  }
+
+  .crop-field {
+    position: absolute;
+    bottom: 50px;
+    left: 25%;
+    width: 45%;
+    height: 120px;
+    background: linear-gradient(135deg, #66BB6A, #43A047);
+    border-radius: 15px;
+    border: 3px solid #2E7D32;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
+  }
+
+  .crop-field:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 30px rgba(46, 125, 50, 0.3);
+  }
+
+  .crop-plant {
+    font-size: 30px;
+    animation: sway 3s infinite ease-in-out;
+  }
+
+  .farm-tooltip {
+    position: absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(255, 255, 255, 0.95);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 10;
+  }
+
+  .crop-field:hover .farm-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .weather-widget {
+    padding: 25px;
+    text-align: center;
+  }
+
+  .weather-icon {
+    font-size: 4rem;
+    margin-bottom: 10px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .stat-card {
+    padding: 15px;
+    text-align: center;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.5);
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  /* Simulator */
+  .simulator-panel {
+    padding: 40px;
+  }
+
+  .sim-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+
+  .sim-option-group h4 {
+    margin-bottom: 15px;
+    color: var(--primary-dark);
+  }
+
+  .option-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: rgba(255,255,255,0.6);
+    border: 2px solid rgba(0,0,0,0.1);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: left;
+    font-size: 0.95rem;
+  }
+
+  .option-btn:hover,
+  .option-btn.selected {
+    background: var(--primary);
+    color: var(--white);
+    border-color: var(--primary);
+  }
+
+  /* Workflow */
+  .workflow-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 40px 0;
+    flex-wrap: wrap;
+  }
+
+  .workflow-step {
+    flex: 1;
+    min-width: 200px;
+    padding: 20px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 15px;
+    text-align: center;
+    margin: 10px;
+    opacity: 0.5;
+    transition: var(--transition);
+  }
+
+  .workflow-step.active {
+    opacity: 1;
+    background: var(--primary);
+    color: var(--white);
+    transform: scale(1.05);
+  }
+
+  /* Comparison */
+  .comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+  }
+
+  .comparison-card {
+    padding: 30px;
+    text-align: center;
+  }
+
+  .comparison-card.highlight {
+    background: linear-gradient(135deg, rgba(46, 125, 50, 0.15), rgba(129, 212, 250, 0.15));
+    border: 2px solid var(--primary);
+  }
+
+  /* Progress Bar */
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #eee;
+    border-radius: 4px;
+    margin-top: 5px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease-out;
+  }
+
+  /* Gauge */
+  .gauge-container {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .gauge {
+    text-align: center;
+    padding: 20px;
+  }
+
+  .gauge-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 8px solid #eee;
+    margin: 0 auto 15px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  .gauge-circle svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .gauge-circle circle {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+
+  .gauge-bg {
+    stroke: #eee;
+  }
+
+  .gauge-fill {
+    stroke: var(--primary);
+    stroke-dasharray: 283;
+    stroke-dashoffset: 283;
+    transition: stroke-dashoffset 1.5s ease-out;
+  }
+
+  /* Calendar */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+  }
+
+  .calendar-day {
+    aspect-ratio: 1;
+    background: var(--white);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+  }
+
+  .calendar-day:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-medium);
+  }
+
+  .calendar-day.today {
+    background: var(--primary);
+    color: var(--white);
+  }
+
+  .task-indicator {
+    width: 8px;
+    height: 8px;
+    background: #FF9800;
+    border-radius: 50%;
+    margin-top: 5px;
+  }
+
+  /* Timeline */
+  .timeline-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+    border-left: 3px solid var(--primary);
+  }
+
+  .timeline-item {
+    margin-bottom: 25px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -48px;
+    top: 5px;
+    width: 16px;
+    height: 16px;
+    background: var(--white);
+    border: 3px solid var(--primary);
+    border-radius: 50%;
+    transition: var(--transition);
+  }
+
+  .timeline-item:hover::before {
+    background: var(--primary);
+    transform: scale(1.3);
+  }
+
+  .timeline-content {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  /* Footer */
+  footer {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: var(--white);
+    text-align: center;
+    padding: 50px 20px;
+  }
+
+  /* Animations */
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+  }
+
+  @keyframes floatCloud {
+    from { left: -200px; }
+    to { left: 100%; }
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  @keyframes moveTractor {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(20px); }
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .grid-4, .grid-3, .comparison-grid, .gauge-container {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .farm-dashboard, .timeline-container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .grid-2, .sim-options, .form-row {
+      grid-template-columns: 1fr;
+    }
+    .workflow-container {
+      flex-direction: column;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Section 1: Authentication -->
+  <section id="auth">
+    <div class="container auth-container reveal active">
+      <div class="glass auth-card">
+        <h1 style="margin-bottom: 10px;">🌾 Virtual Farm</h1>
+        <p style="margin-bottom: 30px;">Digital Twin Agriculture Platform</p>
+        
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchAuth('login')">Login</button>
+          <button class="auth-tab" onclick="switchAuth('register')">Register</button>
+        </div>
+
+        <form id="authForm" onsubmit="handleAuth(event)">
+          <div id="registerFields" style="display: none;">
+            <div class="input-group">
+              <input type="text" id="regName" required placeholder=" " />
+              <label>Full Name</label>
+            </div>
+            <div class="input-group">
+              <input type="tel" id="regPhone" required placeholder=" " />
+              <label>Phone Number</label>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <input type="email" id="authEmail" required placeholder=" " />
+            <label>Email Address</label>
+          </div>
+
+          <div class="input-group">
+            <input type="password" id="authPassword" required placeholder=" " />
+            <label>Password</label>
+          </div>
+
+          <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">
+            <span id="authBtnText">Login</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Digital Twin Creation -->
+  <section id="twin-creation" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">Create Your Digital Twin</h2>
+      <div class="glass" style="padding: 40px;">
+        <form onsubmit="createDigitalTwin(event)">
+          <div class="grid-2" style="margin-bottom: 20px;">
+            <div class="input-group">
+              <input type="text" id="farmName" required placeholder=" " />
+              <label>Farm Name</label>
+            </div>
+            <div class="input-group">
+              <input type="number" id="farmArea" required placeholder=" " />
+              <label>Farm Area (Acres)</label>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 20px;">
+            <div class="input-group">
+              <input type="text" id="farmLocation" required placeholder=" " />
+              <label>Farm Location</label>
+            </div>
+            <div class="input-group">
+              <select id="cropType" required>
+                <option value="" disabled selected></option>
+                <option>Wheat</option>
+                <option>Rice</option>
+                <option>Corn</option>
+                <option>Soybean</option>
+                <option>Cotton</option>
+              </select>
+              <label>Crop Type</label>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 20px;">
+            <div class="input-group">
+              <select id="soilType" required>
+                <option value="" disabled selected></option>
+                <option>Loamy</option>
+                <option>Clay</option>
+                <option>Sandy</option>
+                <option>Silt</option>
+              </select>
+              <label>Soil Type</label>
+            </div>
+            <div class="input-group">
+              <select id="irrigationMethod" required>
+                <option value="" disabled selected></option>
+                <option>Drip</option>
+                <option>Sprinkler</option>
+                <option>Flood</option>
+                <option>None</option>
+              </select>
+              <label>Irrigation Method</label>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 20px;">
+            <div class="input-group">
+              <input type="date" id="sowingDate" required />
+              <label>Sowing Date</label>
+            </div>
+            <div class="input-group">
+              <input type="number" id="soilMoisture" placeholder=" " />
+              <label>Soil Moisture (%)</label>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 20px;">
+            <div class="input-group">
+              <input type="number" id="temperature" placeholder=" " />
+              <label>Temperature (°C)</label>
+            </div>
+            <div class="input-group">
+              <input type="number" id="humidity" placeholder=" " />
+              <label>Humidity (%)</label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">
+            Create Digital Twin
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loader"></div>
+    <div class="loading-text">Building Your Virtual Farm...</div>
+  </div>
+
+  <!-- Section 3: Dashboard -->
+  <section id="dashboard" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">Live Virtual Farm Dashboard</h2>
+      
+      <div class="farm-dashboard">
+        <div class="glass farm-view">
+          <div class="farm-element sun"></div>
+          <div class="farm-element cloud c1"></div>
+          <div class="farm-element cloud c2"></div>
+          <div class="farm-element cloud c3"></div>
+          <div class="farm-element house">🏡</div>
+          <div class="farm-element tree t1">🌳</div>
+          <div class="farm-element tree t2">🌲</div>
+          <div class="farm-element tree t3">🌳</div>
+          <div class="farm-element pond" id="pond"></div>
+          <div class="farm-element tractor">🚜</div>
+          
+          <div class="farm-element crop-field" id="cropField">
+            <div class="crop-plant">🌱</div>
+            
+            <div class="farm-tooltip">
+              <strong>Crop:</strong> <span id="tooltipCrop">Wheat</span><br>
+              <strong>Stage:</strong> <span id="tooltipStage">Vegetative</span><br>
+              <strong>Health:</strong> <span id="tooltipHealth">92%</span><br>
+              <strong>Moisture:</strong> <span id="tooltipMoisture">75%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass weather-widget">
+          <div class="weather-icon">☀️</div>
+          <h3>Current Weather</h3>
+          <p style="font-size: 2rem; font-weight: 700; margin: 10px 0;" id="weatherTemp">28°C</p>
+          <p style="margin-bottom: 20px;">Clear Sky</p>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="statHumidity">45%</div>
+              <div class="stat-label">Humidity</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="statWind">12 km/h</div>
+              <div class="stat-label">Wind</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="statMoisture">75%</div>
+              <div class="stat-label">Soil Moisture</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="statHealth">92%</div>
+              <div class="stat-label">Farm Health</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Simulator -->
+  <section id="simulator" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">Decision Simulator ⭐</h2>
+      <div class="glass simulator-panel">
+        <div class="sim-options">
+          <div class="sim-option-group">
+            <h4>💧 Irrigation Strategy</h4>
+            <button class="option-btn" onclick="selectOption('irrigation', this)">Drip Irrigation</button>
+            <button class="option-btn" onclick="selectOption('irrigation', this)">Sprinkler System</button>
+            <button class="option-btn" onclick="selectOption('irrigation', this)">Flood Irrigation</button>
+            <button class="option-btn" onclick="selectOption('irrigation', this)">No Irrigation</button>
+          </div>
+
+          <div class="sim-option-group">
+            <h4>🧪 Fertilizer Strategy</h4>
+            <button class="option-btn" onclick="selectOption('fertilizer', this)">Current Formula</button>
+            <button class="option-btn" onclick="selectOption('fertilizer', this)">Increase Nitrogen</button>
+            <button class="option-btn" onclick="selectOption('fertilizer', this)">Increase Phosphorus</button>
+            <button class="option-btn" onclick="selectOption('fertilizer', this)">Increase Potassium</button>
+          </div>
+
+          <div class="sim-option-group">
+            <h4>🐛 Pest Management</h4>
+            <button class="option-btn" onclick="selectOption('pest', this)">Organic Control</button>
+            <button class="option-btn" onclick="selectOption('pest', this)">Chemical Treatment</button>
+            <button class="option-btn" onclick="selectOption('pest', this)">No Treatment</button>
+          </div>
+
+          <div class="sim-option-group">
+            <h4>🌤️ Weather Scenario</h4>
+            <button class="option-btn" onclick="selectOption('weather', this)">Sunny Days</button>
+            <button class="option-btn" onclick="selectOption('weather', this)">Rainy Season</button>
+            <button class="option-btn" onclick="selectOption('weather', this)">Heatwave</button>
+            <button class="option-btn" onclick="selectOption('weather', this)">Drought</button>
+          </div>
+        </div>
+
+        <button class="btn" onclick="runSimulation()" style="width: 100%; margin-top: 20px;">
+          🚀 Run Simulation
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Simulation Engine -->
+  <section id="simulation-engine" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">Digital Twin Simulation Engine</h2>
+      <div class="glass" style="padding: 40px;">
+        <div class="workflow-container" id="workflow">
+          <div class="workflow-step" id="step1">
+            <div style="font-size: 3rem;">📋</div>
+            <h4>Copy Digital Twin</h4>
+          </div>
+          <div style="font-size: 2rem;">→</div>
+          <div class="workflow-step" id="step2">
+            <div style="font-size: 3rem;">⚙️</div>
+            <h4>Apply Decisions</h4>
+          </div>
+          <div style="font-size: 2rem;">→</div>
+          <div class="workflow-step" id="step3">
+            <div style="font-size: 3rem;">🤖</div>
+            <h4>AI Processing</h4>
+          </div>
+          <div style="font-size: 2rem;">→</div>
+          <div class="workflow-step" id="step4">
+            <div style="font-size: 3rem;">🌾</div>
+            <h4>Future Farm Generated</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Transformation -->
+  <section id="transformation" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">Visual Farm Transformation</h2>
+      <div class="timeline-container">
+        <div class="glass" style="padding: 20px; position: relative; height: 400px; background: linear-gradient(to bottom, #81D4FA 0%, #81D4FA 40%, #A5D6A7 40%, #81C784 100%);">
+          <div style="position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 20px; font-weight: 600;">Before Simulation</div>
+          <div style="position: absolute; bottom: 150px; left: 50px; font-size: 60px;">🏡</div>
+          <div style="position: absolute; bottom: 100px; left: 20%; font-size: 50px;">🌳</div>
+          <div style="position: absolute; bottom: 80px; left: 60%; width: 120px; height: 70px; background: radial-gradient(circle at 30% 30%, #4FC3F7, #0288D1); border-radius: 50%;"></div>
+          <div style="position: absolute; bottom: 50px; left: 25%; width: 45%; height: 120px; background: linear-gradient(135deg, #A5D6A7, #81C784); border-radius: 15px; border: 3px solid #2E7D32; display: flex; align-items: center; justify-content: center; font-size: 30px;">🌱</div>
+        </div>
+
+        <div class="glass" style="padding: 20px; position: relative; height: 400px; background: linear-gradient(to bottom, #4FC3F7 0%, #4FC3F7 40%, #66BB6A 40%, #4CAF50 100%);">
+          <div style="position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 20px; font-weight: 600;">After Simulation</div>
+          <div style="position: absolute; bottom: 150px; left: 50px; font-size: 60px;">🏡</div>
+          <div style="position: absolute; bottom: 100px; left: 20%; font-size: 50px;">🌳</div>
+          <div style="position: absolute; bottom: 80px; left: 60%; width: 120px; height: 70px; background: radial-gradient(circle at 30% 30%, #29B6F6, #0277BD); border-radius: 50%;"></div>
+          <div style="position: absolute; bottom: 50px; left: 25%; width: 45%; height: 120px; background: linear-gradient(135deg, #4CAF50, #2E7D32); border-radius: 15px; border: 3px solid #1B5E20; display: flex; align-items: center; justify-content: center; font-size: 30px;">🌾</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: Comparison -->
+  <section id="comparison" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">Scenario Comparison Dashboard</h2>
+      <div class="comparison-grid">
+        <div class="glass comparison-card">
+          <h4>Current Farm</h4>
+          <div style="margin: 20px 0;">
+            <div style="margin-bottom: 15px;">
+              <div>Yield: 4.5 tons</div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 60%; background: #FF9800;"></div></div>
+            </div>
+            <div style="margin-bottom: 15px;">
+              <div>Water Usage: High</div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 80%; background: #F44336;"></div></div>
+            </div>
+            <div style="margin-bottom: 15px;">
+              <div>Sustainability: 65%</div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 65%; background: #FF9800;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass comparison-card highlight">
+          <h4>🌟 Optimized</h4>
+          <div style="margin: 20px 0;">
+            <div style="margin-bottom: 15px;">
+              <div>Yield: 6.8 tons (+51%)</div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 90%; background: #4CAF50;"></div></div>
+            </div>
+            <div style="margin-bottom: 15px;">
+              <div>Water Usage: Low (-40%)</div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 40%; background: #4CAF50;"></div></div>
+            </div>
+            <div style="margin-bottom: 15px;">
+              <div>Sustainability: 92%</div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 92%; background: #4CAF50;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass comparison-card">
+          <h4>Alternative</h4>
+          <div style="margin: 20px 0;">
+            <div style="margin-bottom: 15px;">
+              <div>Yield: 5.9 tons (+31%)</div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 78%; background: #2196F3;"></div></div>
+            </div>
+            <div style="margin-bottom: 15px;">
+              <div>Water Usage: Medium</div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 60%; background: #2196F3;"></div></div>
+            </div>
+            <div style="margin-bottom: 15px;">
+              <div>Sustainability: 78%</div>
+              <div class="progress-bar"><div class="progress-fill" style="width: 78%; background: #2196F3;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 8: AI Recommendations -->
+  <section id="ai-recommendations" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">AI Recommendation Engine</h2>
+      <div class="glass" style="padding: 40px; border: 2px solid var(--primary);">
+        <h3 style="margin-bottom: 20px;">🤖 Best Strategy Selected</h3>
+        <p style="font-size: 1.1rem; line-height: 1.8;">
+          Based on your farm data and simulation results, the recommended strategy is <strong>Drip Irrigation</strong> with <strong>increased Nitrogen</strong>. This approach will improve yield by 51%, reduce water consumption by 40%, and enhance sustainability score to 92%.
+        </p>
+        <div class="grid-2" style="margin-top: 30px;">
+          <div>
+            <h4 style="color: var(--primary);">📈 Estimated Yield Improvement</h4>
+            <p style="font-size: 2rem; font-weight: 700;">+51%</p>
+          </div>
+          <div>
+            <h4 style="color: var(--primary);">💧 Water Saved</h4>
+            <p style="font-size: 2rem; font-weight: 700;">40%</p>
+          </div>
+          <div>
+            <h4 style="color: var(--primary);">🐛 Disease Risk Reduction</h4>
+            <p style="font-size: 2rem; font-weight: 700;">65%</p>
+          </div>
+          <div>
+            <h4 style="color: var(--primary);">🌍 Sustainability Score</h4>
+            <p style="font-size: 2rem; font-weight: 700;">92/100</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lifecycle Tracker -->
+  <section id="lifecycle" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">Crop Lifecycle Tracker</h2>
+      <div class="timeline-container">
+        <div class="glass" style="padding: 30px;">
+          <div class="timeline">
+            <div class="timeline-item" onclick="showLifecycle(0)">
+              <div class="timeline-content"><h4>🌱 Land Preparation</h4></div>
+            </div>
+            <div class="timeline-item" onclick="showLifecycle(1)">
+              <div class="timeline-content"><h4>🌾 Seed Sowing</h4></div>
+            </div>
+            <div class="timeline-item" onclick="showLifecycle(2)">
+              <div class="timeline-content"><h4>🌿 Germination</h4></div>
+            </div>
+            <div class="timeline-item" onclick="showLifecycle(3)">
+              <div class="timeline-content"><h4>🍃 Vegetative Stage</h4></div>
+            </div>
+            <div class="timeline-item" onclick="showLifecycle(4)">
+              <div class="timeline-content"><h4>🌼 Flowering</h4></div>
+            </div>
+            <div class="timeline-item" onclick="showLifecycle(5)">
+              <div class="timeline-content"><h4>🍅 Fruit Development</h4></div>
+            </div>
+            <div class="timeline-item" onclick="showLifecycle(6)">
+              <div class="timeline-content"><h4>🚜 Harvest</h4></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass" id="lifecycleDetails" style="padding: 30px;">
+          <h3 id="lifecycleTitle">🌱 Land Preparation</h3>
+          <p id="lifecycleDesc">Prepare the soil by ploughing, leveling, and ensuring proper drainage. This is the foundation for healthy crop growth.</p>
+          <div style="margin-top: 20px;">
+            <p><strong>Duration:</strong> 5-7 days</p>
+            <p><strong>Tasks:</strong> Ploughing, Harrowing, Leveling</p>
+            <p><strong>Risks:</strong> Soil compaction, Poor drainage</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calendar -->
+  <section id="calendar" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">Smart Farming Calendar</h2>
+      <div class="glass" style="padding: 30px;">
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Health Dashboard -->
+  <section id="health" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">Farm Health Dashboard</h2>
+      <div class="gauge-container">
+        <div class="gauge">
+          <div class="gauge-circle">
+            <svg viewBox="0 0 100 100">
+              <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+              <circle class="gauge-fill" cx="50" cy="50" r="45" data-value="92"></circle>
+            </svg>
+            <span class="gauge-value">0%</span>
+          </div>
+          <h4>Crop Health</h4>
+        </div>
+
+        <div class="gauge">
+          <div class="gauge-circle">
+            <svg viewBox="0 0 100 100">
+              <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+              <circle class="gauge-fill" cx="50" cy="50" r="45" data-value="75" style="stroke: #2196F3;"></circle>
+            </svg>
+            <span class="gauge-value">0%</span>
+          </div>
+          <h4>Soil Moisture</h4>
+        </div>
+
+        <div class="gauge">
+          <div class="gauge-circle">
+            <svg viewBox="0 0 100 100">
+              <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+              <circle class="gauge-fill" cx="50" cy="50" r="45" data-value="88" style="stroke: #FF9800;"></circle>
+            </svg>
+            <span class="gauge-value">0%</span>
+          </div>
+          <h4>Soil Fertility</h4>
+        </div>
+
+        <div class="gauge">
+          <div class="gauge-circle">
+            <svg viewBox="0 0 100 100">
+              <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+              <circle class="gauge-fill" cx="50" cy="50" r="45" data-value="23" style="stroke: #F44336;"></circle>
+            </svg>
+            <span class="gauge-value">0%</span>
+          </div>
+          <h4>Disease Risk</h4>
+        </div>
+
+        <div class="gauge">
+          <div class="gauge-circle">
+            <svg viewBox="0 0 100 100">
+              <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+              <circle class="gauge-fill" cx="50" cy="50" r="45" data-value="85" style="stroke: #9C27B0;"></circle>
+            </svg>
+            <span class="gauge-value">0%</span>
+          </div>
+          <h4>Sustainability</h4>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Weather -->
+  <section id="weather" style="display: none;">
+    <div class="container reveal">
+      <h2 class="section-title">7-Day Weather Forecast</h2>
+      <div class="grid-4" id="weatherGrid">
+        <div class="glass" style="padding: 20px; text-align: center;">
+          <div style="font-size: 3rem;">☀️</div>
+          <h4>Today</h4>
+          <p style="font-size: 1.5rem; font-weight: 700;">32°C</p>
+          <p>Humidity: 45%</p>
+          <p>Rain: 10%</p>
+          <p>Wind: 12 km/h</p>
+        </div>
+
+        <div class="glass" style="padding: 20px; text-align: center;">
+          <div style="font-size: 3rem;">⛅</div>
+          <h4>Tomorrow</h4>
+          <p style="font-size: 1.5rem; font-weight: 700;">30°C</p>
+          <p>Humidity: 52%</p>
+          <p>Rain: 20%</p>
+          <p>Wind: 15 km/h</p>
+        </div>
+
+        <div class="glass" style="padding: 20px; text-align: center;">
+          <div style="font-size: 3rem;">🌧️</div>
+          <h4>Day 3</h4>
+          <p style="font-size: 1.5rem; font-weight: 700;">28°C</p>
+          <p>Humidity: 68%</p>
+          <p>Rain: 60%</p>
+          <p>Wind: 20 km/h</p>
+        </div>
+
+        <div class="glass" style="padding: 20px; text-align: center;">
+          <div style="font-size: 3rem;">☀️</div>
+          <h4>Day 4</h4>
+          <p style="font-size: 1.5rem; font-weight: 700;">33°C</p>
+          <p>Humidity: 40%</p>
+          <p>Rain: 5%</p>
+          <p>Wind: 10 km/h</p>
+        </div>
+
+        <div class="glass" style="padding: 20px; text-align: center;">
+          <div style="font-size: 3rem;">🌥️</div>
+          <h4>Day 5</h4>
+          <p style="font-size: 1.5rem; font-weight: 700;">29°C</p>
+          <p>Humidity: 55%</p>
+          <p>Rain: 30%</p>
+          <p>Wind: 18 km/h</p>
+        </div>
+
+        <div class="glass" style="padding: 20px; text-align: center;">
+          <div style="font-size: 3rem;">⛅</div>
+          <h4>Day 6</h4>
+          <p style="font-size: 1.5rem; font-weight: 700;">31°C</p>
+          <p>Humidity: 48%</p>
+          <p>Rain: 25%</p>
+          <p>Wind: 14 km/h</p>
+        </div>
+
+        <div class="glass" style="padding: 20px; text-align: center;">
+          <div style="font-size: 3rem;">☀️</div>
+          <h4>Day 7</h4>
+          <p style="font-size: 1.5rem; font-weight: 700;">34°C</p>
+          <p>Humidity: 42%</p>
+          <p>Rain: 8%</p>
+          <p>Wind: 11 km/h</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <h2>Virtual Farm</h2>
+      <p style="color: rgba(255,255,255,0.8); font-size: 1.1rem;">"Experience Your Farm Before You Farm."</p>
+      <p style="color: rgba(255,255,255,0.6); margin-top: 20px; font-size: 0.9rem;">
+        A Digital Twin Based Farm Decision Simulation Platform
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Authentication
+    let isLogin = true;
+
+    function switchAuth(type) {
+      isLogin = (type === 'login');
+      document.querySelectorAll('.auth-tab').forEach(tab => tab.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('registerFields').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('authBtnText').textContent = isLogin ? 'Login' : 'Create Account';
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      alert(isLogin ? 'Login Successful!' : 'Account Created Successfully!');
+      document.getElementById('auth').style.display = 'none';
+      document.getElementById('twin-creation').style.display = 'block';
+      document.getElementById('twin-creation').classList.add('active');
+    }
+
+    // Digital Twin Creation
+    function createDigitalTwin(e) {
+      e.preventDefault();
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.classList.add('active');
+
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        alert('Digital Twin Successfully Created!');
+        document.getElementById('twin-creation').style.display = 'none';
+        
+        // Show all dashboard sections
+        const sections = ['dashboard', 'simulator', 'simulation-engine', 'transformation', 'comparison', 'ai-recommendations', 'lifecycle', 'calendar', 'health', 'weather'];
+        sections.forEach(id => {
+          document.getElementById(id).style.display = 'block';
+          setTimeout(() => {
+            document.getElementById(id).classList.add('active');
+          }, 100);
+        });
+
+        // Initialize gauges
+        setTimeout(initGauges, 500);
+        // Initialize calendar
+        setTimeout(initCalendar, 500);
+      }, 3000);
+    }
+
+    // Simulator Options
+    const selections = {};
+
+    function selectOption(category, btn) {
+      document.querySelectorAll(`[onclick*="'${category}'"]`).forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selections[category] = btn.textContent;
+    }
+
+    // Run Simulation
+    function runSimulation() {
+      if (Object.keys(selections).length < 4) {
+        alert('Please select options from all categories!');
+        return;
+      }
+
+      document.getElementById('simulation-engine').scrollIntoView({ behavior: 'smooth' });
+      
+      const steps = ['step1', 'step2', 'step3', 'step4'];
+      let i = 0;
+
+      const interval = setInterval(() => {
+        if (i >= steps.length) {
+          clearInterval(interval);
+          setTimeout(() => {
+            document.getElementById('transformation').scrollIntoView({ behavior: 'smooth' });
+          }, 500);
+          return;
+        }
+        document.getElementById(steps[i]).classList.add('active');
+        i++;
+      }, 800);
+    }
+
+    // Lifecycle Details
+    const lifecycleData = [
+      {
+        title: '🌱 Land Preparation',
+        desc: 'Prepare the soil by ploughing, leveling, and ensuring proper drainage. This is the foundation for healthy crop growth.',
+        duration: '5-7 days',
+        tasks: 'Ploughing, Harrowing, Leveling',
+        risks: 'Soil compaction, Poor drainage'
+      },
+      {
+        title: '🌾 Seed Sowing',
+        desc: 'Plant high-quality seeds at the correct depth and spacing for optimal germination.',
+        duration: '2-3 days',
+        tasks: 'Seed treatment, Sowing, Labeling',
+        risks: 'Uneven spacing, Poor seed quality'
+      },
+      {
+        title: '🌿 Germination',
+        desc: 'Seeds sprout and roots establish. Critical phase requiring careful moisture management.',
+        duration: '5-10 days',
+        tasks: 'Light irrigation, Monitoring',
+        risks: 'Damping off, Water stress'
+      },
+      {
+        title: '🍃 Vegetative Stage',
+        desc: 'Rapid leaf and stem growth. Crop establishes strong framework for future yield.',
+        duration: '15-25 days',
+        tasks: 'Top dressing, Weeding, Pest control',
+        risks: 'Nutrient deficiency, Weed competition'
+      },
+      {
+        title: '🌼 Flowering',
+        desc: 'Flowers form and pollination begins. Critical for fruit and grain development.',
+        duration: '7-12 days',
+        tasks: 'Pollinator support, Disease monitoring',
+        risks: 'Heat stress, Pollinator scarcity'
+      },
+      {
+        title: '🍅 Fruit Development',
+        desc: 'Fruits or grains fill and mature. Final growth phase before harvest.',
+        duration: '15-30 days',
+        tasks: 'Balanced watering, Potassium support',
+        risks: 'Water stress, Fruit cracking'
+      },
+      {
+        title: '🚜 Harvest',
+        desc: 'Crop reaches maturity and is collected. Timing is crucial for maximum yield.',
+        duration: '3-7 days',
+        tasks: 'Cutting, Threshing, Drying',
+        risks: 'Weather delay, Grain shattering'
+      }
+    ];
+
+    function showLifecycle(index) {
+      const data = lifecycleData[index];
+      document.getElementById('lifecycleTitle').textContent = data.title;
+      document.getElementById('lifecycleDesc').textContent = data.desc;
+      document.getElementById('lifecycleDetails').innerHTML = `
+        <h3>${data.title}</h3>
+        <p>${data.desc}</p>
+        <div style="margin-top: 20px;">
+          <p><strong>Duration:</strong> ${data.duration}</p>
+          <p><strong>Tasks:</strong> ${data.tasks}</p>
+          <p><strong>Risks:</strong> ${data.risks}</p>
+        </div>
+      `;
+    }
+
+    // Calendar
+    function initCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      const tasks = ['💧', '🌱', '🔍', '🚜', ''];
+      const today = new Date().getDate();
+
+      for (let i = 1; i <= 30; i++) {
+        const day = document.createElement('div');
+        day.className = 'calendar-day' + (i === today ? ' today' : '');
+        day.innerHTML = `<span>${i}</span>`;
+        
+        if (tasks[i % 5]) {
+          day.innerHTML += `<div class="task-indicator" title="${tasks[i % 5]}"></div>`;
+        }
+        
+        day.onclick = () => alert(`Day ${i}: ${tasks[i % 5] || 'No tasks scheduled'}`);
+        grid.appendChild(day);
+      }
+    }
+
+    // Gauges
+    function initGauges() {
+      document.querySelectorAll('.gauge-fill').forEach(circle => {
+        const value = circle.getAttribute('data-value');
+        const offset = 283 - (283 * value / 100);
+        circle.style.strokeDashoffset = offset;
+        circle.parentElement.querySelector('.gauge-value').textContent = value + '%';
+      });
+    }
+
+    // Scroll Reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
